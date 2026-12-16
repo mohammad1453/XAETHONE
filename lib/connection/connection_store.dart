@@ -18,6 +18,7 @@ import '../core/app_assets.dart';
 import '../core/accent.dart';
 import '../core/app_theme.dart';
 import '../core/motion.dart';
+import 'connection_details.dart';
 import 'connection_state.dart';
 import 'core_settings.dart';
 import 'session_clock.dart';
@@ -303,6 +304,16 @@ class ConnectionStore extends ChangeNotifier implements EngineConfigSource {
   /// exit), cleared with every other session field on disconnected /
   /// connecting. Never persisted.
   ExitLocation? exitLocation;
+
+  /// Connection details — the live session's entry hops (gateway IP, port,
+  /// SNI, carrier) and exit, read once after Connected. Null until they
+  /// arrive; cleared with every other session field on disconnected /
+  /// connecting. Never persisted.
+  ConnectionDetails? connectionDetails;
+
+  /// Bumped each time a session's details arrive, so the home screen can
+  /// show them once per connect (the «show on connect» setting).
+  int connectionDetailsSerial = 0;
 
   /// v1.0.2 — set once the Lantern sidecar reported the country of the
   /// server it holds; later GeoIP stats then no longer override it.
@@ -833,6 +844,17 @@ class ConnectionStore extends ChangeNotifier implements EngineConfigSource {
     notifyListeners();
   }
 
+  /// Connection details — open the details sheet by itself each time a
+  /// connection is made (default OFF: the sheet is always one tap away on
+  /// the location header).
+  bool showConnectionDetailsOnConnect = false;
+
+  void setShowConnectionDetailsOnConnect(bool on) {
+    if (showConnectionDetailsOnConnect == on) return;
+    showConnectionDetailsOnConnect = on;
+    notifyListeners();
+  }
+
   // ---- v4.22 settings sub-pages ----
 
   /// The fine-grained Aether core layer (fragment / TLS / transport /
@@ -992,6 +1014,7 @@ class ConnectionStore extends ChangeNotifier implements EngineConfigSource {
     protocolPickerStyle = ProtocolPickerStyle.tiles;
     animationStyle = MotionStyle.dynamic;
     animationsEnabled = true;
+    showConnectionDetailsOnConnect = false;
     themePick = AethThemePick.light;
     themeMode = AethThemeMode.light;
     accent = AethAccent.brandDefault;
@@ -1211,6 +1234,13 @@ class ConnectionStore extends ChangeNotifier implements EngineConfigSource {
             _machine.current != VpnState.disconnecting) {
           exitLocation = location;
         }
+      case EngineConnectionDetails(:final details):
+        // Same lifetime as the other post-connect resolutions: a late
+        // harvest from a superseded walk never parks stale details.
+        if (_machine.current == VpnState.connected) {
+          connectionDetails = details;
+          connectionDetailsSerial++;
+        }
       case EngineExitCountryResolved(:final code):
         // v4.31 — the REAL country behind a Tor exit (the trace only says
         // T1): apply it while — and only while — a session is actually
@@ -1269,6 +1299,7 @@ class ConnectionStore extends ChangeNotifier implements EngineConfigSource {
       pingMs = null;
       exitCountryCode = null;
       exitLocation = null;
+      connectionDetails = null;
       _lanternExitPinned = false;
       downBytes = 0;
       upBytes = 0;
