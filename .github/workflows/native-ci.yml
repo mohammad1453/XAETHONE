@@ -3487,7 +3487,7 @@ jobs:
     needs: [android-apk, release-signing]
     # never publish without the rotated release signature (no fallback key)
     # and only when the dispatcher opted in (inputs.publish, default false)
-    if: inputs.publish == true && github.ref == 'refs/heads/ci-bootstrap/v4.4' && needs.release-signing.outputs.signed == 'true'
+    if: inputs.publish == true && github.ref == 'refs/heads/main' && needs.release-signing.outputs.signed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

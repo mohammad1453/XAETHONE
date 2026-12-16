@@ -41,7 +41,7 @@
 name: AETHONE DA — Debug APK
 
 # Trigger policy: GitHub indexes workflow_dispatch targets from the
-# DEFAULT branch only (ci-bootstrap/v4.4), which remains untouched.
+# DEFAULT branch only (main), which remains untouched.
 # Push builds are limited to the explicit development branch below;
 # they produce expiring debug artifacts only.
 on:

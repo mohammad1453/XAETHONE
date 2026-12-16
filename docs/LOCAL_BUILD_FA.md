@@ -71,9 +71,9 @@ flutter doctor
 ## ۲) گرفتن سورس و تنظیم اولیه
 
 ```bash
-git clone https://github.com/CHAKCAAD/AETHONE.git aethone
+git clone https://github.com/mohammad1453/XAETHONE.git aethone
 cd aethone
-git checkout ci-bootstrap/v4.4        # شاخهٔ فعال
+git checkout main                     # شاخهٔ فعال
 flutter pub get
 ```
 
@@ -94,12 +94,14 @@ flutter.sdk=C:\\flutter
 اسکریپت آمادهٔ خود ریپو این کار را برای هر ABI انجام می‌دهد:
 
 ```bash
+# مسیر NDK r26d (اسکریپت بدون آن اجرا نمی‌شود):
+export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264
 # از ریشهٔ ریپو — ABI مورد نیاز گوشی شما (سامیونگ/شیائومی مدرن = arm64-v8a):
 bash scripts/build_native.sh \
   --abi arm64-v8a \
   --rust-target aarch64-linux-android \
   --goarch arm64 \
-  --api 29 \
+  --api-level 29 \
   --src-cache .native-cache \
   --out .native-out/arm64-v8a
 ```
